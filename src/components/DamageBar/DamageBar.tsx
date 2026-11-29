@@ -1,7 +1,7 @@
 import type { AgentAction, ActionGroup } from "@interknot/types"
 import { getTagName, getTagShortName } from "@localization"
 import "./DamageBar.css"
-import { Center, Popover, Stack, Text } from "@mantine/core"
+import { Center, Popover, ScrollArea, Stack, Text, UnstyledButton } from "@mantine/core"
 import { useEffect, useMemo, useState } from "react"
 import { buildSegments, segmentLength, type GroupSegment } from "./segments"
 import { getTag } from "@components/tags"
@@ -43,21 +43,25 @@ function GroupDropdownContent({ segment, total, innerIdx, onInnerHover }: IGroup
 
     return <Stack gap="xs">
         <Text fw={500}>{formatActionName(segment.group.Name)}</Text>
-        <div className="dmg-bar dmg-bar-inner" style={{ "--count": segment.actions.length } as React.CSSProperties}
-            onMouseLeave={() => onInnerHover(-1)}>
-            {
-                segment.actions.map((action, j) => (
-                    <div key={`dmg-bar-inner-${segment.index + j}`}
-                        style={widthStyle(action.Damage, segment.damage)}
-                        data-tag={getTag(action.Tag)}
-                        data-hover={innerIdx === j}
-                        onMouseEnter={() => onInnerHover(j)}
-                        onClick={() => onInnerHover(j)}>
-                        {getTagShortName(getTag(action.Tag))}
-                    </div>
-                ))
-            }
-        </div>
+        <ScrollArea className="dmg-bar-inner-scroll" type="auto" scrollbars="x" offsetScrollbars="present"
+            style={{ "--count": segment.actions.length } as React.CSSProperties}>
+            <div className="dmg-bar dmg-bar-inner" onMouseLeave={() => onInnerHover(-1)}>
+                {
+                    segment.actions.map((action, j) => (
+                        <UnstyledButton
+                            key={`dmg-bar-inner-${segment.index + j}`}
+                            style={widthStyle(action.Damage, segment.damage)}
+                            data-tag={getTag(action.Tag)}
+                            data-hover={innerIdx === j}
+                            onMouseEnter={() => onInnerHover(j)}
+                            onFocus={() => onInnerHover(j)}
+                            onClick={() => onInnerHover(j)}>
+                            {getTagShortName(getTag(action.Tag))}
+                        </UnstyledButton>
+                    ))
+                }
+            </div>
+        </ScrollArea>
 
         <Stack gap="0px">
             <Text fw={500}>{inner ? formatActionName(inner.Name) : "Total"}</Text>
@@ -89,8 +93,7 @@ export default function DamageBar({ actions, groups = [], hoverIdx = -1, onHighl
         setActiveKey(null)
         setInnerIdx(-1)
     }
-    // Closes a group popover unless the pointer moved between the group's segment and its dropdown
-    const leaveGroup = (e: React.MouseEvent, key: string) => {
+    const leaveGroup = (e: React.MouseEvent | React.FocusEvent, key: string) => {
         const to = e.relatedTarget
         if (to instanceof Element && to.closest(`[data-group-key="${key}"]`)) return
         close()
@@ -124,16 +127,20 @@ export default function DamageBar({ actions, groups = [], hoverIdx = -1, onHighl
 
                     if (segment.kind === "action") {
                         const { action } = segment
-                        return <Popover key={segment.key} withArrow opened={isActive} transitionProps={{ duration: 0 }} withinPortal>
+                        return <Popover key={segment.key} withArrow opened={isActive} transitionProps={{ duration: 0 }}
+                            withinPortal={false} floatingStrategy="fixed">
                             <Popover.Target>
-                                <div
+                                <UnstyledButton
                                     style={widthStyle(action.Damage, total)}
                                     data-tag={getTag(action.Tag)}
                                     data-hover={isHighlighted}
                                     onMouseEnter={() => open(segment.key)}
-                                    onMouseLeave={close}>
+                                    onMouseLeave={close}
+                                    onFocus={() => open(segment.key)}
+                                    onBlur={close}
+                                    onClick={() => open(segment.key)}>
                                     {getTagShortName(getTag(action.Tag))}
-                                </div>
+                                </UnstyledButton>
                             </Popover.Target>
                             <Popover.Dropdown>
                                 <ActionDetails action={action} total={total} />
@@ -141,22 +148,31 @@ export default function DamageBar({ actions, groups = [], hoverIdx = -1, onHighl
                         </Popover>
                     }
 
-                    return <Popover key={segment.key} withArrow opened={isActive} transitionProps={{ duration: 0 }} withinPortal
-                        position="bottom" onDismiss={close}>
+                    return <Popover key={segment.key} withArrow opened={isActive} transitionProps={{ duration: 0 }}
+                        position="bottom" onDismiss={close} withinPortal={false} floatingStrategy="fixed">
                         <Popover.Target>
-                            <div
+                            <UnstyledButton
                                 style={widthStyle(segment.damage, total)}
                                 data-group
                                 data-group-key={segment.key}
                                 data-hover={isHighlighted}
                                 onMouseEnter={() => open(segment.key)}
-                                onMouseLeave={(e) => leaveGroup(e, segment.key)}>
+                                onMouseLeave={(e) => leaveGroup(e, segment.key)}
+                                onFocus={(e) => {
+                                    setInnerIdx(-1)
+                                    const from = e.relatedTarget
+                                    if (from instanceof Element && from.closest(`.dmg-bar-group-dropdown[data-group-key="${segment.key}"]`)) return
+                                    open(segment.key)
+                                }}
+                                onBlur={(e) => leaveGroup(e, segment.key)}
+                                onClick={() => open(segment.key)}>
                                 Combo
-                            </div>
+                            </UnstyledButton>
                         </Popover.Target>
                         <Popover.Dropdown className="dmg-bar-group-dropdown"
                             data-group-key={segment.key}
-                            onMouseLeave={(e) => leaveGroup(e, segment.key)}>
+                            onMouseLeave={(e) => leaveGroup(e, segment.key)}
+                            onBlur={(e) => leaveGroup(e, segment.key)}>
                             <GroupDropdownContent
                                 segment={segment}
                                 total={total}
