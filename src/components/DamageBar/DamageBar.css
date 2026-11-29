@@ -3,13 +3,13 @@
     width: 100%;
     gap: 2px;
 }
-.dmg-bar > div:first-child {
+.dmg-bar > button:first-of-type {
     border-radius: 8px 0 0 8px;
 }
-.dmg-bar > div:last-child {
+.dmg-bar > button:last-of-type {
     border-radius: 0 8px 8px 0;
 }
-.dmg-bar > div {
+.dmg-bar > button {
     background-color: var(--mantine-color-dark-7);
     padding: 0.25rem 0.5rem;
     color: white;
@@ -19,73 +19,113 @@
     user-select: none;
     position: relative;
 }
-.dmg-bar > div[data-tag="Dash"],
-.dmg-bar > div[data-tag="Chain"],
-.dmg-bar > div[data-tag="Entry"] {
+.dmg-bar > button[data-tag="Dash"],
+.dmg-bar > button[data-tag="Chain"],
+.dmg-bar > button[data-tag="Entry"] {
     min-width: 6ch;
 }
-.dmg-bar > div[data-tag="Ultimate"] {
+.dmg-bar > button[data-tag="Ultimate"] {
     min-width: 8ch;
 }
 
-.dmg-bar > div[data-tag="BasicAtk"],
-.dmg-bar > div[data-tag="Dash"],
-.dmg-bar > div[data-tag="Counter"] {
+.dmg-bar > button[data-tag="BasicAtk"],
+.dmg-bar > button[data-tag="Dash"],
+.dmg-bar > button[data-tag="Counter"] {
     background-color: var(--basic);
     color: black;
 }
-.dmg-bar > div[data-tag="BasicAtk"]:hover,
-.dmg-bar > div[data-tag="Dash"]:hover,
-.dmg-bar > div[data-tag="Counter"]:hover {
+.dmg-bar > button[data-tag="BasicAtk"]:hover,
+.dmg-bar > button[data-tag="Dash"]:hover,
+.dmg-bar > button[data-tag="Counter"]:hover {
     background-color: var(--basic-hover);
 }
-.dmg-bar > div[data-tag="Entry"],
-.dmg-bar > div[data-tag="QuickAssist"],
-.dmg-bar > div[data-tag="DefensiveAssist"],
-.dmg-bar > div[data-tag="EvasiveAssist"],
-.dmg-bar > div[data-tag="FollowUpAssist"] {
+.dmg-bar > button[data-tag="Entry"],
+.dmg-bar > button[data-tag="QuickAssist"],
+.dmg-bar > button[data-tag="DefensiveAssist"],
+.dmg-bar > button[data-tag="EvasiveAssist"],
+.dmg-bar > button[data-tag="FollowUpAssist"] {
     background-color: var(--assist);
     color: white;
 }
-.dmg-bar > div[data-tag="Entry"],
-.dmg-bar > div[data-tag="QuickAssist"]:hover,
-.dmg-bar > div[data-tag="DefensiveAssist"]:hover,
-.dmg-bar > div[data-tag="EvasiveAssist"]:hover,
-.dmg-bar > div[data-tag="FollowUpAssist"]:hover {
+.dmg-bar > button[data-tag="Entry"]:hover,
+.dmg-bar > button[data-tag="QuickAssist"]:hover,
+.dmg-bar > button[data-tag="DefensiveAssist"]:hover,
+.dmg-bar > button[data-tag="EvasiveAssist"]:hover,
+.dmg-bar > button[data-tag="FollowUpAssist"]:hover {
     background-color: var(--assist-hover);
     color: white;
 }
-.dmg-bar > div[data-tag="Chain"], 
-.dmg-bar > div[data-tag="Ultimate"] {
+.dmg-bar > button[data-tag="Chain"], 
+.dmg-bar > button[data-tag="Ultimate"] {
     background-color: var(--chain);
     color: black;
 }
-.dmg-bar > div[data-tag="Chain"]:hover,
-.dmg-bar > div[data-tag="Ultimate"]:hover {
+.dmg-bar > button[data-tag="Chain"]:hover,
+.dmg-bar > button[data-tag="Ultimate"]:hover {
     background-color: var(--chain-hover);
 }
-.dmg-bar > div[data-tag="Special"],
-.dmg-bar > div[data-tag="ExSpecial"] {
+.dmg-bar > button[data-tag="Special"],
+.dmg-bar > button[data-tag="ExSpecial"] {
     background-color: var(--special);
 }
-.dmg-bar > div[data-tag="Special"]:hover,
-.dmg-bar > div[data-tag="ExSpecial"]:hover {
+.dmg-bar > button[data-tag="Special"]:hover,
+.dmg-bar > button[data-tag="ExSpecial"]:hover {
     background-color: var(--special-hover);
 }
-.dmg-bar > div[data-tag="AttributeAnomaly"] {
+.dmg-bar > button[data-tag="AttributeAnomaly"] {
     background-color: var(--anomaly);
 }
-.dmg-bar > div[data-tag="AttributeAnomaly"]:hover {
+.dmg-bar > button[data-tag="AttributeAnomaly"]:hover {
     background-color: var(--anomaly-hover);
 }
-.dmg-bar > div[data-tag="Aftershock"] {
+.dmg-bar > button[data-tag="Aftershock"] {
     background-color: var(--aftershock);
 }
-.dmg-bar > div[data-tag="Aftershock"]:hover {
+.dmg-bar > button[data-tag="Aftershock"]:hover {
     background-color: var(--aftershock-hover);
 }
 
-.dmg-bar > div[data-hover="true"]::before {
+.dmg-bar > button[data-group] {
+    background-color: var(--mantine-color-gray-4);
+    color: black;
+    min-width: 8ch;
+}
+.dmg-bar > button[data-group]:hover,
+.dmg-bar > button[data-group][data-hover="true"] {
+    background-color: var(--mantine-color-gray-5);
+}
+.dmg-bar-group-dropdown::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 16px;
+}
+.dmg-bar-group-dropdown[data-position^="bottom"]::before {
+    bottom: 100%;
+}
+.dmg-bar-group-dropdown[data-position^="top"]::before {
+    top: 100%;
+}
+
+.dmg-bar > button:focus-visible {
+    z-index: 1;
+}
+
+.dmg-bar-inner-scroll {
+    max-width: calc(100vw - 64px);
+    margin: -4px;
+}
+.dmg-bar-inner-scroll .dmg-bar-inner {
+    width: max(320px, calc(var(--count) * 56px));
+    padding: 4px;
+    box-sizing: content-box;
+}
+.dmg-bar-inner > button {
+    cursor: default;
+}
+
+.dmg-bar > button[data-hover="true"]::before {
     content: "";
     position: absolute;
     left: 50%;
