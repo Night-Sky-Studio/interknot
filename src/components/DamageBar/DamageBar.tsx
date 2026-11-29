@@ -2,7 +2,7 @@ import type { AgentAction, ActionGroup } from "@interknot/types"
 import { getTagName, getTagShortName } from "@localization"
 import "./DamageBar.css"
 import { Center, Popover, ScrollArea, Stack, Text, UnstyledButton } from "@mantine/core"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { buildSegments, segmentLength, type GroupSegment } from "./segments"
 import { getTag } from "@components/tags"
 
@@ -93,10 +93,18 @@ export default function DamageBar({ actions, groups = [], hoverIdx = -1, onHighl
         setActiveKey(null)
         setInnerIdx(-1)
     }
+    const closeOnEscape = (e: React.KeyboardEvent) => {
+        if (e.key === "Escape") close()
+    }
+
+    const barRef = useRef<HTMLDivElement>(null)
+    const isInGroup = (el: EventTarget | null, key: string): boolean => {
+        if (!(el instanceof Element)) return false
+        const owner = el.closest("[data-group-key]")
+        return owner?.getAttribute("data-group-key") === key && !!barRef.current?.contains(owner)
+    }
     const leaveGroup = (e: React.MouseEvent | React.FocusEvent, key: string) => {
-        const to = e.relatedTarget
-        if (to instanceof Element && to.closest(`[data-group-key="${key}"]`)) return
-        close()
+        if (!isInGroup(e.relatedTarget, key)) close()
     }
 
     // Reset when the rotation changes, so a stale key doesn't point into a different layout
@@ -119,7 +127,7 @@ export default function DamageBar({ actions, groups = [], hoverIdx = -1, onHighl
 
     return <Center w="100%" style={{ flexDirection: "column" }}>
         <Text mb="xs">Rotation damage distribution</Text>
-        <div className="dmg-bar">
+        <div className="dmg-bar" ref={barRef}>
             {
                 segments.map(segment => {
                     const isActive = segment.key === activeKey
@@ -138,6 +146,7 @@ export default function DamageBar({ actions, groups = [], hoverIdx = -1, onHighl
                                     onMouseLeave={close}
                                     onFocus={() => open(segment.key)}
                                     onBlur={close}
+                                    onKeyDown={closeOnEscape}
                                     onClick={() => open(segment.key)}>
                                     {getTagShortName(getTag(action.Tag))}
                                 </UnstyledButton>
@@ -160,11 +169,11 @@ export default function DamageBar({ actions, groups = [], hoverIdx = -1, onHighl
                                 onMouseLeave={(e) => leaveGroup(e, segment.key)}
                                 onFocus={(e) => {
                                     setInnerIdx(-1)
-                                    const from = e.relatedTarget
-                                    if (from instanceof Element && from.closest(`.dmg-bar-group-dropdown[data-group-key="${segment.key}"]`)) return
+                                    if (isInGroup(e.relatedTarget, segment.key)) return
                                     open(segment.key)
                                 }}
                                 onBlur={(e) => leaveGroup(e, segment.key)}
+                                onKeyDown={closeOnEscape}
                                 onClick={() => open(segment.key)}>
                                 Combo
                             </UnstyledButton>

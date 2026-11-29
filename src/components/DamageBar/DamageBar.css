@@ -113,12 +113,13 @@
 }
 
 .dmg-bar-inner-scroll {
-    --ring-space: 4px;
-    width: calc(clamp(320px, calc(var(--count) * 56px), calc(100vw - 64px)) + 2 * var(--ring-space));
-    margin: calc(-1 * var(--ring-space));
+    max-width: calc(100vw - 64px);
+    margin: -4px;
 }
 .dmg-bar-inner-scroll .dmg-bar-inner {
-    padding: var(--ring-space);
+    width: max(320px, calc(var(--count) * 56px));
+    padding: 4px;
+    box-sizing: content-box;
 }
 .dmg-bar-inner > button {
     cursor: default;
