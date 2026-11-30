@@ -336,7 +336,7 @@ export default function ProfilePage(): React.ReactElement {
                     </Group>
                     <Stack gap="0px" align="center">
                         <UserHeaderMemoized user={profile} showDescription={profile.Description !== ""} />
-                        <Collapse in={opened} className="leaderboards" data-open={opened}>
+                        <Collapse expanded={opened} className="leaderboards" data-open={opened}>
                             {
                                 leaderboardsState.loading && <Center m="md"><Loader /></Center>
                             }

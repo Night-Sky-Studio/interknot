@@ -129,7 +129,7 @@ export default function AssaultLeaderboardsDetailsPage(): React.ReactElement {
                     rightSection={expanded ? <IconChevronUp /> : <IconChevronDown />}>
                     <Title order={5}>{title}</Title>
                 </Button>
-                <Collapse in={expanded}>
+                <Collapse expanded={expanded}>
                     <>
                         { buffs.map((b, i) => (<>
                             <Stack key={`${b.Description}_${i}`} gap="0">
@@ -156,7 +156,7 @@ export default function AssaultLeaderboardsDetailsPage(): React.ReactElement {
             }
             {leaderboard &&
                 <Card withBorder>
-                    <Grid gutter="xl">
+                    <Grid gap="xl">
                         <Grid.Col span={{ base: 12, sm: "content" }}>
                             <Card withBorder p="0" bd="2px solid dark" shadow="md" bg="dark">
                                 <Image className="enemy-img" src={leaderboard.EnemyImageUrl} alt={enemyName} />
@@ -208,7 +208,7 @@ export default function AssaultLeaderboardsDetailsPage(): React.ReactElement {
                     </Grid>
 
                     {(leaderboard.LayerBuffs.length > 0 || leaderboard.SelectableBuffs.length > 0) &&
-                        <Grid gutter="xl" mt="xl">
+                        <Grid gap="xl" mt="xl">
                             <Grid.Col span={{ base: 12, md: 6 }}>
                                 <BuffGroup title="Layer Buffs" buffs={leaderboard.LayerBuffs} />
                             </Grid.Col>

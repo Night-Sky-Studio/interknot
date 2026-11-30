@@ -24,7 +24,7 @@ export default function CharacterCardContainer({ parentRef, ref, cardProps }: IC
 
     useEffect(() => {
         if (parentRef?.current) {
-            cardContainerRef.current = parentRef?.current
+            cardContainerRef(parentRef.current)
         }
     }, [parentRef?.current, cardContainerRef])
 
