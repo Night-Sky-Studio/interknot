@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import babel from '@rolldown/plugin-babel'
 import sitemap from "vite-plugin-sitemap"
 
 const ReactCompilerConfig = { }
@@ -23,13 +24,8 @@ for (const [alias, path] of Object.entries(aliases)) {
 // https://vitejs.dev/config/
 export default defineConfig({
     plugins: [
-        react({
-            babel: {
-                plugins: [
-                    ["babel-plugin-react-compiler", ReactCompilerConfig],
-                ],
-            }
-        }),
+        react(),
+        babel({ presets: [reactCompilerPreset(ReactCompilerConfig)] }),
         sitemap({
             hostname: "https://interknot.space",
             dynamicRoutes: [

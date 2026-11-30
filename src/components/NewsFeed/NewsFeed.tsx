@@ -70,7 +70,7 @@ export default function NewsFeed() {
     const news = useMemo(() => value?.data ?? [], [value])
 
     return (
-        <BackgroundImage radius="sm"
+        <BackgroundImage radius="md"
             src="https://enka.network/img/zzz_backdrop.jpg">
             <Card className="news-feed" bg="rgba(0 0 0 / 0.5)" style={{ backdropFilter: "blur(4px)" }} shadow="md">
                 <Card.Section pb="md" m="sm" style={{ borderBottom: "1px solid #e0e0e0" }}>

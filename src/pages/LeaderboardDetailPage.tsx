@@ -165,7 +165,7 @@ export default function LeaderboardDetailPage(): React.ReactElement {
                         alt={getLocalString(leaderboard.Character.Name)} 
                         className="background-img"
                         data-cid={leaderboard.Character.Id} />
-                    <Grid gutter="xl" style={{ zIndex: 10 }}>
+                    <Grid gap="xl" style={{ zIndex: 10 }}>
                         <Grid.Col span={{ base: 12, md: 7, lg: "auto" }}>
                             <Center h="100%">
                                 {leaderboardDistributionState.error && 
@@ -255,7 +255,7 @@ export default function LeaderboardDetailPage(): React.ReactElement {
                                             <IconCopy />
                                         </ActionIcon>
                                     </Group>
-                                    <Collapse in={rotationOpened}>
+                                    <Collapse expanded={rotationOpened}>
                                         <Group gap="4px">
                                             {
                                                 rotation.map((r, idx) => 

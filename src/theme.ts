@@ -5,6 +5,7 @@ const theme = createTheme({
         "zzz": colorsTuple("#dcfe00")
     }, 
     primaryColor: "zzz",
+    cursorType: "pointer",
     components: {
         Anchor: Anchor.extend({
             styles: {
@@ -54,7 +55,8 @@ const theme = createTheme({
         Switch: Switch.extend({
             styles: {
                 root: {
-                    color: "white"
+                    color: "white",
+                    cursor: "pointer"
                 },
                 thumb: {
                     backgroundColor: "white",

@@ -28,7 +28,7 @@ export function MantineMd({ children, options, size }: IMantineMdProps) {
             p: ({ node, ...props }) => <Text c="white" {...props} />,
             img: ({ node, ...props }) => <Image {...props} />,
             code: ({ node, ...props }) => <Code {...props} />,
-            ul: ({ node, ...props }) => <List ml="md" {...props} />,
+            ul: ({ node, ref, ...props }) => <List type="unordered" ml="md" {...props} />,
             li: ({ node, ...props }) => <List.Item c="white" {...props} />,
             hr: ({ node, ...props }) => <Divider c="white" my="md" {...props} />,
         }} remarkPlugins={[remarkGfm]} {...options}>
