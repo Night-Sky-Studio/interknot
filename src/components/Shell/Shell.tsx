@@ -22,10 +22,11 @@ import {
     ScrollArea,
     Affix,
     Menu,
+    Center,
 } from '@mantine/core'
-import { IconBrandDiscordFilled, IconBrandGithubFilled, IconBrandPatreonFilled, IconBrandTwitterFilled, IconBugFilled, IconClearAll, IconInputX, IconSettings, IconSkull, IconStarFilled, IconTrophyFilled, IconUsers, IconX } from '@tabler/icons-react'
+import { IconAlertTriangle, IconBrandDiscordFilled, IconBrandGithubFilled, IconBrandPatreonFilled, IconBrandTwitterFilled, IconBugFilled, IconClearAll, IconInputX, IconSettings, IconSkull, IconStarFilled, IconTrophyFilled, IconUsers, IconX } from '@tabler/icons-react'
 import { Outlet, useLocation, useNavigate, useParams } from 'react-router'
-import React, { useEffect, useState, useMemo } from "react"
+import React, { useEffect, useState, useMemo, useRef } from "react"
 import { ProfileInfo } from "@interknot/types"
 import "./Shell.css"
 import enkaImg from "@assets/Enka.svg"
@@ -36,7 +37,10 @@ import { getDiscordAuthUrl } from '@/api/discord'
 import AccountButton from '../AccountButton/AccountButton'
 import { useBackend } from "@components/BackendProvider.tsx"
 import { FeedbackFormModal } from '../FeedbackFormModal'
-import { useQueryParams } from '@/hooks/useQueryParams';
+import { MaintenanceModal } from '../MaintenanceModal'
+import { useQueryParams } from '@/hooks/useQueryParams'
+import { useAsync } from 'react-use'
+import { getStatus } from '@api/status'
 
 export default function Shell(): React.ReactElement {
     const theme = useMantineTheme()
@@ -77,9 +81,16 @@ export default function Shell(): React.ReactElement {
     }, [uid])
 
     const [navBarOpened, { toggle }] = useDisclosure(false)
+    // The header is sticky, so its distance from the viewport top depends on scroll position
+    // (e.g. the maintenance banner may still be visible). The aside is fixed, so it has to be
+    // placed under the header's current bottom edge. Page scroll is locked while the aside
+    // is open, so measuring once on open is enough.
+    const headerRef = useRef<HTMLElement>(null)
+    const [asideTop, setAsideTop] = useState<number>()
     const [loginModalOpened, { open: openLoginModal, close: closeLoginModal }] = useDisclosure(false)
     const [creditsModalOpened, { open: openCreditsModal, close: closeCreditsModal }] = useDisclosure(false)
     const [feedbackModalOpened, { open: openFeedbackModal, close: closeFeedbackModal }] = useDisclosure(false)
+    const [maintenanceModalOpened, { open: openMaintenanceModal, close: closeMaintenanceModal }] = useDisclosure(false)
 
     useEffect(() => {
         const previous = document.body.style.overflow
@@ -95,6 +106,9 @@ export default function Shell(): React.ReactElement {
     const { state } = useBackend()
     const doroMode = useMemo(() => (state?.data?.events?.doro?.length ?? 0) > 0,
         [state?.data?.events?.doro?.length])
+
+    const { value: status } = useAsync(getStatus, [])
+    const maintenance = useMemo(() => status?.upcomingMaintenance?.[0], [status])
 
     return (<>
         <Modal opened={loginModalOpened} onClose={closeLoginModal}
@@ -228,13 +242,28 @@ export default function Shell(): React.ReactElement {
 
         <FeedbackFormModal opened={feedbackModalOpened} onClose={closeFeedbackModal} />
 
+        <MaintenanceModal maintenance={maintenance} opened={maintenanceModalOpened} onClose={closeMaintenanceModal} />
+
+        { maintenance && <Alert p="0" color="blue" radius="0">
+            <Center>
+                <IconAlertTriangle style={{ flexShrink: 0, margin: "0 12px" }} />
+                <Group justify="center" wrap="wrap" gap="0">
+                    <Text mx="md">Upcoming maintenance: <b>{maintenance.title}</b></Text>
+                    <Text mx="md">{new Date(maintenance.startsAt).toLocaleString()}</Text>
+                    <Button variant="transparent" size="xs" onClick={openMaintenanceModal}>Learn more</Button>
+                </Group>
+            </Center>
+        </Alert> }
+
         <AppShell header={{ height: 60 }} aside={{
             width: 500,
             breakpoint: "md",
             collapsed: { desktop: true, mobile: !navBarOpened }
         }} padding="md">
-            <AppShell.Header>
-                <Container size="1600px" h="100%">
+            {/* Sticky instead of fixed: the header stays in normal flow below the maintenance
+                banner, then sticks to the top once the banner scrolls away. */}
+            <AppShell.Header ref={headerRef} pos="static">
+                <Container size="1600px" h="100%" mt="0">    
                     <Flex h="100%" justify="space-between" align="center">
                         <Group gap="0" wrap="nowrap">
                             <Button variant="transparent" component="a" href="/" onClick={(evt) => {
@@ -276,7 +305,10 @@ export default function Shell(): React.ReactElement {
                                     }}>Builds</Button>
                             </Group>
                         </Group>
-                        <Burger opened={navBarOpened} onClick={toggle} hiddenFrom="md" size="sm" />
+                        <Burger opened={navBarOpened} onClick={() => {
+                            if (!navBarOpened) setAsideTop(headerRef.current?.getBoundingClientRect().bottom)
+                            toggle()
+                        }} hiddenFrom="md" size="sm" />
                         <Group className="header-buttons" gap="xs">
                             <Button leftSection={<IconSettings />} onClick={() => navigate("/settings")}>Settings</Button>
                             <Tooltip label="Coming Soon!">
@@ -297,7 +329,9 @@ export default function Shell(): React.ReactElement {
                 </Container>
             </AppShell.Header>
 
-            <AppShell.Aside>
+            <AppShell.Aside style={asideTop !== undefined
+                ? { top: asideTop, height: `calc(100dvh - ${asideTop}px)` }
+                : undefined}>
                 <ScrollArea>
                     <AccountButton variant="navlink" loginClick={openLoginModal}
                         onAccountModalClose={toggle}/>
@@ -359,7 +393,8 @@ export default function Shell(): React.ReactElement {
                 </ScrollArea>
             </AppShell.Aside>
 
-            <AppShell.Main>
+            {/* The header is in normal flow now, so Main must not reserve space for it */}
+            <AppShell.Main pt="md">
                 <Container size="1600px">
                     { mode == "debug" && 
                         <Affix position={{ bottom: 20, right: 20 }}>
