@@ -26,6 +26,7 @@ const ElementTypesMap: Record<string, React.FunctionComponent<React.SVGProps<SVG
     "ZhenZhenAssault": Elements.HonedEdge,
     "Wind": Elements.Wind,
     "Lumen": Elements.Lumiflux,
+    "GenesisFlare": Elements.GenesisFlare,
 
     // textmap
     "ElementIconTitle_Physics": Elements.Physics,
@@ -36,7 +37,8 @@ const ElementTypesMap: Record<string, React.FunctionComponent<React.SVGProps<SVG
     "ElementIconTitle_Wind": Elements.Wind,
     "ElementIconTitle_Ether": Elements.Ether,
     "ElementIconTitle_AuricEther": Elements.AuricEther,
-    "ElementIconTitle_Lumen": Elements.Lumiflux
+    "ElementIconTitle_Lumen": Elements.Lumiflux,
+    "ElementIconTitle_GenesisFlare": Elements.GenesisFlare
 }
 
 const PropertyTypesMap: Record<number, React.FunctionComponent<React.SVGProps<SVGSVGElement>>> = {
@@ -149,6 +151,8 @@ const DriveDiscGradientMap: Record<number, string[]> = {
     34000: ["#0f141e", "#2c48c3", "#c5b47f"], // The Sky Ablaze
     34100: ["#a388ff", "#ffb3e7", "#91caff"], // Feathered Fate
     34200: ["#131725", "#621b16", "#94744d"], // Thorned Rose
+    34300: ["#1a35bb", "#6078ff"], // Monument of the Star
+    34400: ["#201518", "#b11e3f"]  // Bloodwing Nocturne
 }
 
 export function getDriveDiscGradient(id: number) {
