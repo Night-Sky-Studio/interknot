@@ -144,6 +144,11 @@ const DEFAULTS: Record<number, CharacterArtOverride> = {
         base: { CharacterTransform: { X: 0.15, Y: -0.05, Scale: 1.2 } },
         3115911: { CharacterTransform: { X: -0.03, Y: -0.35 } }
     },
+    // Sunbringer
+    1601: {
+        base: { CharacterTransform: { X: -0.055, Y: -0.05 } },
+        3116011: { CharacterTransform: { X: -0.1, Y: -0.07, Scale: 1.1 } }
+    },
     // Claret
     1611: {
         base: { CharacterTransform: { X: -0.18, Y: -0.17, Scale: 1.3 } }
@@ -151,7 +156,7 @@ const DEFAULTS: Record<number, CharacterArtOverride> = {
     // Phoenix
     1641: {
         base: { CharacterTransform: { X: 0.17, Y: -0.03 } }
-    }
+    },
 }
 
 export function getDefaultCustomization(characterId: number, skinId?: number): Partial<CardCustomization> | undefined {
