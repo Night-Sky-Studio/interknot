@@ -157,6 +157,10 @@ const DEFAULTS: Record<number, CharacterArtOverride> = {
     1641: {
         base: { CharacterTransform: { X: 0.17, Y: -0.03 } }
     },
+    // Robin
+    1661: {
+        3116611: { CharacterTransform: { X: 0.17, Y: 0 } }
+    }
 }
 
 export function getDefaultCustomization(characterId: number, skinId?: number): Partial<CardCustomization> | undefined {
