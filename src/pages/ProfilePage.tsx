@@ -1,7 +1,7 @@
 import { useParams } from "react-router"
 import { UserHeaderMemoized } from "@components/UserHeader/UserHeader"
 import { ActionIcon, Button, Group, Stack, Loader, Center, Collapse, Alert, Text, Tooltip, Image, LoadingOverlay, Card, Flex, Pagination, Select, Popover, Code } from "@mantine/core"
-import { useDisclosure, useLocalStorage } from "@mantine/hooks"
+import { useCountdown, useDisclosure, useLocalStorage } from "@mantine/hooks"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useAsync, useAsyncRetry } from "react-use"
 import {
@@ -9,7 +9,6 @@ import {
     getTopStats, getUserLeaderboards, initProfileClaim, IQueryParams
 } from "@api/data"
 import { IconCheck, IconChevronDown, IconChevronUp, IconCopy, IconEyeOff, IconInfoCircle, IconKeyFilled, IconLockFilled, IconReload, IconSettingsFilled, IconStar, IconStarFilled } from "@tabler/icons-react"
-import Timer from "@components/Timer"
 import "./styles/ProfilePage.css"
 import { LeaderboardGridMemorized } from "@components/LeaderboardGrid/LeaderboardGrid"
 import { BaseLeaderboardEntry, Build, DriveDisc, ProfileInfo } from "@interknot/types"
@@ -33,36 +32,10 @@ import DriveDiscCard from "@components/DriveDiscCard/DriveDiscCard"
 import { useAuth } from "@components/AuthProvider"
 import { notifications } from '@mantine/notifications'
 import BuildsSettingsModal from "@/components/BuildsSettingsModal"
+import { formatTime, timeAgoIntl } from "@/time"
 
-function timeAgoIntl(date: Date | string) {
-    if (typeof date === "string") {
-        date = new Date(date)
-    }
-
-    const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" })
-
-    const seconds = Math.floor((date.getTime() - Date.now()) / 1000)
-
-    if (Math.abs(seconds) <= 60) {
-        return "just now"
-    }
-
-    const ranges = {
-        year: 3600 * 24 * 365,
-        month: 3600 * 24 * 30,
-        week: 3600 * 24 * 7,
-        day: 3600 * 24,
-        hour: 3600,
-        minute: 60,
-        second: 1,
-    }
-
-    for (const [unit, value] of Object.entries(ranges)) {
-        if (Math.abs(seconds) >= value || unit === "second") {
-            return rtf.format(Math.round(seconds / value), unit as Intl.RelativeTimeFormatUnit)
-        }
-    }
-}
+const PROFILE_CLAIM_DURATION = 7200
+const PROFILE_UPDATE_COOLDOWN = 60
 
 export default function ProfilePage(): React.ReactElement {
     const { uid } = useParams()
@@ -88,9 +61,8 @@ export default function ProfilePage(): React.ReactElement {
 
     const profileState = useAsyncRetry(async () => {
         const result = await getProfile(Number(uid), updateRequested)
-        if (result.ttl) {
-            setTtl(result.ttl)
-        }
+        // Response may not contain TTL, give server at least 10s to cool down
+        setTtl(result.ttl ?? 10)
         if (result.data) {
             setProfile(result.data)
         }
@@ -193,6 +165,28 @@ export default function ProfilePage(): React.ReactElement {
 
     const [buildsSettingsOpened, { open: openBuildsSettings, close: closeBuildsSettings }] = useDisclosure(false)
 
+    const claimExpiresAt = profileClaim
+        ? new Date(profileClaim.createdAt).getTime() + PROFILE_CLAIM_DURATION * 1000
+        : undefined
+    const { count: claimTimeLeft } = useCountdown({
+        targetDate: claimExpiresAt,
+        onComplete: refreshClaim,
+    })
+
+    const { count: updateCooldownLeft, start: startUpdateCooldown, reset: resetUpdateCooldown } = useCountdown({
+        countStart: (ttl === 0 ? PROFILE_UPDATE_COOLDOWN : ttl) * 1000,
+        interval: 1000,
+        onComplete: () => {
+            setCanUpdate(true)
+            setUpdateRequested(false)
+        },
+    })
+    useEffect(() => {
+        // reset() reads the latest countStart, so a new ttl restarts the countdown from the new value
+        resetUpdateCooldown()
+        if (!canUpdate) startUpdateCooldown()
+    }, [canUpdate, ttl, uid, resetUpdateCooldown, startUpdateCooldown])
+
     const doro = useMemo(() => backend?.data?.events?.doro ?? [], [backend?.data?.events?.doro])
     const doroMode = useMemo(() => doro.length > 0, [doro.length])
 
@@ -222,9 +216,7 @@ export default function ProfilePage(): React.ReactElement {
                         <Group gap="xs">
                             <Text fz="xl" fw="bold">Time left to bind this profile: </Text>
                             <Code fz="xl" fw="bold">
-                                <Timer title="" isEnabled={true}
-                                       endTime={Math.max(0, Math.floor((new Date(profileClaim.createdAt).getTime() + 7200 * 1000 - Date.now()) / 1000))}
-                                       onTimerEnd={refreshClaim} />
+                                {formatTime(claimTimeLeft)}
                             </Code>
                         </Group>
                         <Group gap="xs">
@@ -272,12 +264,7 @@ export default function ProfilePage(): React.ReactElement {
                                     setTimeout(() => window.location.reload(), 500)
                                 }
                             }}>
-                                <Timer key={uid} title="Update" isEnabled={!canUpdate}
-                                    endTime={ttl === 0 ? 60 : ttl}
-                                    onTimerEnd={() => {
-                                        setCanUpdate(true)
-                                        setUpdateRequested(false)
-                                    }} />
+                                {canUpdate ? "Update" : formatTime(updateCooldownLeft)}
                             </Button>
                         }
                         { account && <>
