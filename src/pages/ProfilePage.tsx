@@ -1,7 +1,7 @@
 import { useParams } from "react-router"
 import { UserHeaderMemoized } from "@components/UserHeader/UserHeader"
 import { ActionIcon, Button, Group, Stack, Loader, Center, Collapse, Alert, Text, Tooltip, Image, LoadingOverlay, Card, Flex, Pagination, Select, Popover, Code } from "@mantine/core"
-import { useCountdown, useDisclosure, useLocalStorage } from "@mantine/hooks"
+import { useDisclosure, useLocalStorage } from "@mantine/hooks"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useAsync, useAsyncRetry } from "react-use"
 import {
@@ -32,7 +32,8 @@ import DriveDiscCard from "@components/DriveDiscCard/DriveDiscCard"
 import { useAuth } from "@components/AuthProvider"
 import { notifications } from '@mantine/notifications'
 import BuildsSettingsModal from "@/components/BuildsSettingsModal"
-import { formatTime, timeAgoIntl } from "@/time"
+import { timeAgoIntl } from "@/time"
+import Countdown from "@components/Countdown"
 
 const PROFILE_CLAIM_DURATION = 7200
 const PROFILE_UPDATE_COOLDOWN = 60
@@ -165,28 +166,6 @@ export default function ProfilePage(): React.ReactElement {
 
     const [buildsSettingsOpened, { open: openBuildsSettings, close: closeBuildsSettings }] = useDisclosure(false)
 
-    const claimExpiresAt = profileClaim
-        ? new Date(profileClaim.createdAt).getTime() + PROFILE_CLAIM_DURATION * 1000
-        : undefined
-    const { count: claimTimeLeft } = useCountdown({
-        targetDate: claimExpiresAt,
-        onComplete: refreshClaim,
-    })
-
-    const { count: updateCooldownLeft, start: startUpdateCooldown, reset: resetUpdateCooldown } = useCountdown({
-        countStart: (ttl === 0 ? PROFILE_UPDATE_COOLDOWN : ttl) * 1000,
-        interval: 1000,
-        onComplete: () => {
-            setCanUpdate(true)
-            setUpdateRequested(false)
-        },
-    })
-    useEffect(() => {
-        // reset() reads the latest countStart, so a new ttl restarts the countdown from the new value
-        resetUpdateCooldown()
-        if (!canUpdate) startUpdateCooldown()
-    }, [canUpdate, ttl, uid, resetUpdateCooldown, startUpdateCooldown])
-
     const doro = useMemo(() => backend?.data?.events?.doro ?? [], [backend?.data?.events?.doro])
     const doroMode = useMemo(() => doro.length > 0, [doro.length])
 
@@ -216,7 +195,9 @@ export default function ProfilePage(): React.ReactElement {
                         <Group gap="xs">
                             <Text fz="xl" fw="bold">Time left to bind this profile: </Text>
                             <Code fz="xl" fw="bold">
-                                {formatTime(claimTimeLeft)}
+                                <Countdown
+                                    targetDate={new Date(profileClaim.createdAt).getTime() + PROFILE_CLAIM_DURATION * 1000}
+                                    onComplete={refreshClaim} />
                             </Code>
                         </Group>
                         <Group gap="xs">
@@ -264,7 +245,15 @@ export default function ProfilePage(): React.ReactElement {
                                     setTimeout(() => window.location.reload(), 500)
                                 }
                             }}>
-                                {canUpdate ? "Update" : formatTime(updateCooldownLeft)}
+                                {canUpdate
+                                    ? "Update"
+                                    // A new key mounts a new Countdown, so a new ttl restarts it from the new value
+                                    : <Countdown key={`${uid}-${ttl}`}
+                                        countStart={(ttl === 0 ? PROFILE_UPDATE_COOLDOWN : ttl) * 1000}
+                                        onComplete={() => {
+                                            setCanUpdate(true)
+                                            setUpdateRequested(false)
+                                        }} />}
                             </Button>
                         }
                         { account && <>

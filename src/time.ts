@@ -1,6 +1,6 @@
 /** Formats time in milliseconds into a string in the format HH:MM:SS */
 export function formatTime(time: number) {
-    time /= 1000
+    time = Math.ceil(time / 1000)
     const hours = Math.floor(time / 3600)
     const hoursStr = hours > 0 ? `${hours}:` : ''
     const minutes = Math.floor((time % 3600) / 60)
