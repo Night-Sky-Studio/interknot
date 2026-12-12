@@ -6,6 +6,7 @@ import "@components/cells/styles/CritCell.css"
 import "@components/cells/styles/WeaponCell.css"
 import "./styles/TestPage.css"
 import { UserHeader } from "@/components/UserHeader/UserHeader"
+import { staticImages } from "@/components/Namecard/Namecard"
 import { Team } from "@components/Team/Team.tsx"
 import DriveDiscCard from "@/components/DriveDiscCard/DriveDiscCard"
 // import MembershipCard from "@/components/MembershipCard/MembershipCard"
@@ -47,9 +48,18 @@ function ProfileTab() {
             profile && <> 
                 <Title order={2}>UserHeader</Title>
                 <Text>Variant: <Code>default</Code></Text>
-                <UserHeader user={profile} />
+                <UserHeader user={profile} animated />
                 <Text>Variant: <Code>compact</Code></Text>
                 <UserHeader user={profile} variant="compact" />
+
+                <Title order={3}>Namecards</Title>
+                <Title order={4}>Animated</Title>
+                {
+                    Object.entries(staticImages).map(([image, id]) => <Stack key={id} gap="xs">
+                        <Text>Namecard: <Code>{id}</Code> (<Code>{image}</Code>)</Text>
+                        <UserHeader user={{ ...profile, NamecardUrl: `https://enka.network/ui/zzz/${image}.png` }} animated />
+                    </Stack>)
+                }
             </>
         }
     </Stack>
