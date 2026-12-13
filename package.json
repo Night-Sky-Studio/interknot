@@ -48,7 +48,7 @@
         "vite-plugin-sitemap": "^0.11.0",
         "wrangler": "^4.171.0"
     },
-    "packageManager": "bun@1.2.3",
+    "packageManager": "bun@1.4.4",
     "trustedDependencies": [
         "core-js-pure"
     ]
