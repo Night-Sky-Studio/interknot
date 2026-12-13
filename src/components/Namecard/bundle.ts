@@ -1,7 +1,7 @@
 import { unzipSync, type Unzipped } from "fflate"
 import { SUPPORTED_FORMAT, type NamecardData } from "./types"
 
-export const NAMECARDS_URL: string = import.meta.env.DEV_NAMECARDS_URL ?? "https://cdn.interknot.space/ui/zzz/namecards"
+export const NAMECARDS_URL: string = import.meta.env.VITE_DEV_NAMECARDS_URL ?? "https://cdn.interknot.space/ui/zzz/namecards"
 
 export interface NamecardBundle {
     card: NamecardData

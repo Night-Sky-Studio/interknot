@@ -110,7 +110,7 @@ export class NamecardPlayer {
         this.canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext()
     }
 
-    private advance(timestamp: number) {
+    private readonly advance = (timestamp: number) => {
         const elapsed = Math.max(timestamp - this.lastFrameTimestamp, 0) / 1000
         this.lastFrameTimestamp = timestamp
         const time = this.time + elapsed
@@ -133,7 +133,7 @@ export class NamecardPlayer {
         }
     }
 
-    private handleContextLost(event: Event) {
+    private readonly handleContextLost = (event: Event) => {
         event.preventDefault()
         this.contextLost = true
         this.pause()
