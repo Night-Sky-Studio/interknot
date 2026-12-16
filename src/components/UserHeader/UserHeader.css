@@ -2,11 +2,15 @@
     .background {
         background-position-x: 35%;
     }
+    .background .namecard-canvas {
+        object-position: 35% 50%;
+    }
 }
 
 .user-data {
     padding: 16px;
     position: relative;
+    isolation: isolate;
 }
 .user-achievements {
     position: absolute;
