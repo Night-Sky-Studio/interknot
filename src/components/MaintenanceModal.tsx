@@ -1,6 +1,7 @@
 import { Badge, Button, Group, Modal, Stack, Table, Text } from "@mantine/core"
 import { IconExternalLink } from "@tabler/icons-react"
-import { UpcomingMaintenance } from "@api/status.types"
+import { type MaintenanceDto } from "@api/status.types"
+import { MantineMd } from "./MantineMd";
 
 export const STATUS_PAGE_URL = "https://status.interknot.space"
 
@@ -18,17 +19,19 @@ function formatDate(date: string): string {
 }
 
 export interface IMaintenanceModalProps {
-    maintenance?: UpcomingMaintenance
+    maintenance?: MaintenanceDto
     opened: boolean
     onClose: () => void
 }
 
 export function MaintenanceModal({ maintenance, opened, onClose }: IMaintenanceModalProps) {
     return (
-        <Modal opened={opened} onClose={onClose} title={maintenance?.title ?? "Maintenance"} data-nosnippet>
-            {maintenance && <Stack>
+        <Modal data-nosnippet opened={opened} onClose={onClose} 
+            title={maintenance?.title ?? "Maintenance"} 
+            size="xl">
+            { maintenance && <Stack>
                 <Group>
-                    {maintenance.active
+                    {maintenance.state == "active"
                         ? <Badge color="red">In progress</Badge>
                         : <Badge color="yellow">Scheduled</Badge>}
                 </Group>
@@ -47,13 +50,13 @@ export function MaintenanceModal({ maintenance, opened, onClose }: IMaintenanceM
                 </Table>
 
                 {maintenance.description &&
-                    <Text style={{ whiteSpace: "pre-line" }}>{maintenance.description}</Text>}
+                    <MantineMd>{maintenance.description}</MantineMd>}
 
-                {maintenance.affectedResources.length > 0 && <Stack gap="xs">
+                {maintenance.monitors.length > 0 && <Stack gap="xs">
                     <Text fw={500}>Affected services</Text>
                     <Group gap="xs">
-                        {maintenance.affectedResources.map(r =>
-                            <Badge key={r} variant="light">{r}</Badge>)}
+                        {maintenance.monitors.map(r =>
+                            <Badge key={r.id} variant="light">{r.name}</Badge>)}
                     </Group>
                 </Stack>}
 
@@ -66,7 +69,7 @@ export function MaintenanceModal({ maintenance, opened, onClose }: IMaintenanceM
                     rightSection={<IconExternalLink size={18} />}>
                     Open status page
                 </Button>
-            </Stack>}
+            </Stack> }
         </Modal>
     )
 }

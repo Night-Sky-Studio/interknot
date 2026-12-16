@@ -108,7 +108,7 @@ export default function Shell(): React.ReactElement {
         [state?.data?.events?.doro?.length])
 
     const { value: status } = useAsync(getStatus, [])
-    const maintenance = useMemo(() => status?.upcomingMaintenance?.[0], [status])
+    const maintenance = useMemo(() => status?.maintenance?.[0], [status])
 
     return (<>
         <Modal opened={loginModalOpened} onClose={closeLoginModal}

@@ -1,14 +1,11 @@
 import { url } from "@interknot/types"
-import { StatusPage } from "./status.types"
+import { SummaryDto } from "./status.types"
 
-const STATUS_BASE_URL = "https://solidping.interknot.space"
+const STATUS_BASE_URL = "https://status.interknot.space"
 
-const ORG = "default"
-const STATUS_PAGE = "interknot"
-
-export async function getStatus(): Promise<StatusPage> {
+export async function getStatus(): Promise<SummaryDto> {
     return await fetch(url({
         base: STATUS_BASE_URL,
-        path: `/api/v1/status-pages/${ORG}/${STATUS_PAGE}`
+        path: "/api/v1/summary"
     })).then(r => r.json())
 }
