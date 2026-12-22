@@ -25,7 +25,7 @@ import {
 } from '@mantine/core'
 import { IconBrandDiscordFilled, IconBrandGithubFilled, IconBrandPatreonFilled, IconBrandTwitterFilled, IconBugFilled, IconClearAll, IconInputX, IconSettings, IconSkull, IconStarFilled, IconTrophyFilled, IconUsers, IconX } from '@tabler/icons-react'
 import { Outlet, useLocation, useNavigate, useParams } from 'react-router'
-import React, { useEffect, useState, useMemo } from "react"
+import React, { useEffect, useLayoutEffect, useState, useMemo, useRef } from "react"
 import { ProfileInfo } from "@interknot/types"
 import "./Shell.css"
 import enkaImg from "@assets/Enka.svg"
@@ -36,7 +36,9 @@ import { getDiscordAuthUrl } from '@/api/discord'
 import AccountButton from '../AccountButton/AccountButton'
 import { useBackend } from "@components/BackendProvider.tsx"
 import { FeedbackFormModal } from '../FeedbackFormModal'
-import { useQueryParams } from '@/hooks/useQueryParams';
+import { MaintenanceModal } from '../MaintenanceModal'
+import { MaintenanceBanner } from '../MaintenanceBanner/MaintenanceBanner'
+import { useQueryParams } from '@/hooks/useQueryParams'
 
 export default function Shell(): React.ReactElement {
     const theme = useMantineTheme()
@@ -77,9 +79,15 @@ export default function Shell(): React.ReactElement {
     }, [uid])
 
     const [navBarOpened, { toggle }] = useDisclosure(false)
+    // The header scrolls with the page, while the maintenance banner above it is sticky. The
+    // aside is fixed, so it has to be placed under whichever of them currently ends lower.
+    const headerRef = useRef<HTMLElement>(null)
+    const bannerRef = useRef<HTMLButtonElement>(null)
+    const [asideTop, setAsideTop] = useState<number>()
     const [loginModalOpened, { open: openLoginModal, close: closeLoginModal }] = useDisclosure(false)
     const [creditsModalOpened, { open: openCreditsModal, close: closeCreditsModal }] = useDisclosure(false)
     const [feedbackModalOpened, { open: openFeedbackModal, close: closeFeedbackModal }] = useDisclosure(false)
+    const [maintenanceModalOpened, { open: openMaintenanceModal, close: closeMaintenanceModal }] = useDisclosure(false)
 
     useEffect(() => {
         const previous = document.body.style.overflow
@@ -92,7 +100,28 @@ export default function Shell(): React.ReactElement {
     }, [navBarOpened])
 
     // FIXME: better backend state management
-    const { state } = useBackend()
+    const { state, maintenance } = useBackend()
+
+    // The header can move while the aside is open: the banner may appear, disappear or change
+    // height, and the browser may adjust the scroll position to compensate.
+    useLayoutEffect(() => {
+        if (!navBarOpened) return
+
+        // On a scrolled page the header may be partly or fully behind the sticky banner
+        const measure = () => setAsideTop(Math.max(
+            headerRef.current?.getBoundingClientRect().bottom ?? 0,
+            bannerRef.current?.getBoundingClientRect().bottom ?? 0
+        ))
+
+        measure()
+        window.addEventListener("resize", measure)
+        window.addEventListener("scroll", measure)
+        return () => {
+            window.removeEventListener("resize", measure)
+            window.removeEventListener("scroll", measure)
+        }
+    }, [navBarOpened, maintenance])
+
     const doroMode = useMemo(() => (state?.data?.events?.doro?.length ?? 0) > 0,
         [state?.data?.events?.doro?.length])
 
@@ -228,13 +257,17 @@ export default function Shell(): React.ReactElement {
 
         <FeedbackFormModal opened={feedbackModalOpened} onClose={closeFeedbackModal} />
 
+        <MaintenanceModal maintenance={maintenance} opened={maintenanceModalOpened} onClose={closeMaintenanceModal} />
+
+        { maintenance && <MaintenanceBanner ref={bannerRef} maintenance={maintenance} onClick={openMaintenanceModal} /> }
+
         <AppShell header={{ height: 60 }} aside={{
             width: 500,
             breakpoint: "md",
             collapsed: { desktop: true, mobile: !navBarOpened }
         }} padding="md">
-            <AppShell.Header>
-                <Container size="1600px" h="100%">
+            <AppShell.Header ref={headerRef} pos="static">
+                <Container size="1600px" h="100%" mt="0">    
                     <Flex h="100%" justify="space-between" align="center">
                         <Group gap="0" wrap="nowrap">
                             <Button variant="transparent" component="a" href="/" onClick={(evt) => {
@@ -297,7 +330,9 @@ export default function Shell(): React.ReactElement {
                 </Container>
             </AppShell.Header>
 
-            <AppShell.Aside>
+            <AppShell.Aside style={asideTop !== undefined
+                ? { top: asideTop, height: `calc(100dvh - ${asideTop}px)` }
+                : undefined}>
                 <ScrollArea>
                     <AccountButton variant="navlink" loginClick={openLoginModal}
                         onAccountModalClose={toggle}/>
@@ -359,7 +394,8 @@ export default function Shell(): React.ReactElement {
                 </ScrollArea>
             </AppShell.Aside>
 
-            <AppShell.Main>
+            {/* The header is in normal flow now, so Main must not reserve space for it */}
+            <AppShell.Main pt="md">
                 <Container size="1600px">
                     { mode == "debug" && 
                         <Affix position={{ bottom: 20, right: 20 }}>
@@ -438,13 +474,14 @@ export default function Shell(): React.ReactElement {
             </AppShell.Main>
 
             <AppShell.Footer pos="relative" p="sm">
-                <Container size="lg" h="100%">
-                    <Flex justify="space-evenly" align="center" wrap="wrap">
+                <Container size="1600px" h="100%">
+                    <div className="footer-content">
                         <Anchor href="https://enka.network" target="_blank">
                             <Image src={enkaImg} alt="Powered by Enka.Network" w={256} />
                         </Anchor>
-                        <Text fs="italic">Welcome to New Eridu - where humanity rises anew!</Text>
-                        <Stack gap="0" align="end" w={256}>
+                        <Text fs="italic" ta="center">Welcome to New Eridu - where humanity rises anew!</Text>
+                        <div className="footer-links">
+                            <Anchor c="dimmed" href="https://status.interknot.space" target="_blank">Status Page</Anchor>
                             <Anchor c="dimmed" onClick={(e) => {
                                 e.preventDefault()
                                 navigate("/privacy")
@@ -452,8 +489,8 @@ export default function Shell(): React.ReactElement {
                                 Privacy Policy
                             </Anchor>
                             <Anchor c="dimmed" onClick={openCreditsModal}>Credits</Anchor>
-                        </Stack>
-                    </Flex>
+                        </div>
+                    </div>
                 </Container>
             </AppShell.Footer>
         </AppShell>

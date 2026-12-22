@@ -30,14 +30,6 @@ interface IFilter {
 }
 
 export interface BackendState {
-    params: {
-        status: string
-        title: string
-        message: string
-        update_enabled: boolean
-        update_disabled_msg: string
-        search_enabled: boolean
-    },
     filters: Record<string, IFilter[]>
     version: string
     uptime: number

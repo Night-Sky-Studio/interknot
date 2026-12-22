@@ -27,6 +27,7 @@ export function MantineMd({ children, options, size }: IMantineMdProps) {
                 <Title c="white" order={size === "compact" ? 6 : 6} {...props} />,
             p: ({ node, ...props }) => <Text c="white" {...props} />,
             img: ({ node, ...props }) => <Image {...props} />,
+            pre: ({ node, ...props }) => <Code block {...props} />,
             code: ({ node, ...props }) => <Code {...props} />,
             ul: ({ node, ref, ...props }) => <List type="unordered" ml="md" {...props} />,
             li: ({ node, ...props }) => <List.Item c="white" {...props} />,
