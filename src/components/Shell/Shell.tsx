@@ -394,18 +394,15 @@ export default function Shell(): React.ReactElement {
                 </ScrollArea>
             </AppShell.Aside>
 
-            {/* The header is in normal flow now, so Main must not reserve space for it */}
             <AppShell.Main pt="md">
                 <Container size="1600px">
-                    { mode == "debug" && 
-                        <Affix position={{ bottom: 20, right: 20 }}>
-                            <Tooltip label="Report a problem">
-                                <ActionIcon size="xl" onClick={openFeedbackModal}>
-                                    <IconBugFilled />
-                                </ActionIcon>
-                            </Tooltip>
-                        </Affix>
-                    }
+                    <Affix position={{ bottom: 20, right: 20 }}>
+                        <Tooltip label="Report a problem">
+                            <ActionIcon size="xl" onClick={openFeedbackModal}>
+                                <IconBugFilled />
+                            </ActionIcon>
+                        </Tooltip>
+                    </Affix>
                     {
                         doroMode && <Alert variant="light" color="blue" mb="md"
                             title="A Doro invasion has begun!"
