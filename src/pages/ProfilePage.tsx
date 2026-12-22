@@ -229,11 +229,9 @@ export default function ProfilePage(): React.ReactElement {
                 <Stack>
                     <Group justify="flex-end" gap="xs">
                         <Text c="dimmed">Last updated {timeAgoIntl(profile.UpdatedAt)}</Text>
-                        {isUnderMaintenance
-                            ? <Tooltip label="Profile updates are disabled during maintenance" withArrow portalProps={{ reuseTargetNode: true }}>
-                                <Button rightSection={<IconReload />} disabled>Update</Button>
-                            </Tooltip>
-                            : <Button rightSection={<IconReload />} disabled={!canUpdate || !updatesEnabled} onClick={() => {
+                        <Tooltip label="Profile updates are disabled during maintenance" withArrow
+                            disabled={!isUnderMaintenance} portalProps={{ reuseTargetNode: true }}>
+                            <Button rightSection={<IconReload />} disabled={!canUpdate || !updatesEnabled} onClick={() => {
                                 setCanUpdate(false)
                                 setUpdateRequested(true)
                                 profileState.retry()
@@ -253,7 +251,7 @@ export default function ProfilePage(): React.ReactElement {
                                             setUpdateRequested(false)
                                         }} />}
                             </Button>
-                        }
+                        </Tooltip>
                         { account && <>
                             { !isClaimed
                                 ? <Popover withArrow withinPortal position="top"
