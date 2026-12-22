@@ -22,9 +22,8 @@ import {
     ScrollArea,
     Affix,
     Menu,
-    Center,
 } from '@mantine/core'
-import { IconAlertTriangle, IconBrandDiscordFilled, IconBrandGithubFilled, IconBrandPatreonFilled, IconBrandTwitterFilled, IconBugFilled, IconClearAll, IconInputX, IconSettings, IconSkull, IconStarFilled, IconTrophyFilled, IconUsers, IconX } from '@tabler/icons-react'
+import { IconBrandDiscordFilled, IconBrandGithubFilled, IconBrandPatreonFilled, IconBrandTwitterFilled, IconBugFilled, IconClearAll, IconInputX, IconSettings, IconSkull, IconStarFilled, IconTrophyFilled, IconUsers, IconX } from '@tabler/icons-react'
 import { Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import React, { useEffect, useState, useMemo, useRef } from "react"
 import { ProfileInfo } from "@interknot/types"
@@ -38,6 +37,7 @@ import AccountButton from '../AccountButton/AccountButton'
 import { useBackend } from "@components/BackendProvider.tsx"
 import { FeedbackFormModal } from '../FeedbackFormModal'
 import { MaintenanceModal } from '../MaintenanceModal'
+import { MaintenanceBanner } from '../MaintenanceBanner/MaintenanceBanner'
 import { useQueryParams } from '@/hooks/useQueryParams'
 import { useAsync } from 'react-use'
 import { getStatus } from '@api/status'
@@ -244,16 +244,7 @@ export default function Shell(): React.ReactElement {
 
         <MaintenanceModal maintenance={maintenance} opened={maintenanceModalOpened} onClose={closeMaintenanceModal} />
 
-        { maintenance && <Alert p="0" color="blue" radius="0">
-            <Center>
-                <IconAlertTriangle style={{ flexShrink: 0, margin: "0 12px" }} />
-                <Group justify="center" wrap="wrap" gap="0">
-                    <Text mx="md">Upcoming maintenance: <b>{maintenance.title}</b></Text>
-                    <Text mx="md">{new Date(maintenance.startsAt).toLocaleString()}</Text>
-                    <Button variant="transparent" size="xs" onClick={openMaintenanceModal}>Learn more</Button>
-                </Group>
-            </Center>
-        </Alert> }
+        { maintenance && <MaintenanceBanner maintenance={maintenance} onClick={openMaintenanceModal} /> }
 
         <AppShell header={{ height: 60 }} aside={{
             width: 500,

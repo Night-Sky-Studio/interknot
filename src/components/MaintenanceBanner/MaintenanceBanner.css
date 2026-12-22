@@ -1,0 +1,102 @@
+.maintenance-banner {
+    --banner-bg: var(--mantine-color-dark-8);
+    --banner-color: var(--mantine-color-white);
+    --banner-accent: var(--mantine-primary-color-filled);
+    --banner-tape: var(--mantine-primary-color-filled);
+
+    display: block;
+    width: 100%;
+    position: relative;
+    padding-bottom: 4px;
+    background-color: var(--banner-bg);
+    color: var(--banner-color);
+    font-size: var(--mantine-font-size-sm);
+    line-height: 1.35;
+}
+
+.maintenance-banner[data-state="active"] {
+    --banner-bg: var(--mantine-primary-color-filled);
+    --banner-color: var(--mantine-color-black);
+    --banner-accent: var(--mantine-color-black);
+}
+
+/* Hazard tape along the bottom edge */
+.maintenance-banner::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 4px;
+    background: repeating-linear-gradient(
+        -45deg,
+        var(--banner-tape) 0 8px,
+        var(--mantine-color-black) 8px 16px
+    );
+}
+
+.maintenance-banner:focus-visible {
+    outline: 2px solid var(--banner-accent);
+    outline-offset: -4px;
+}
+
+.maintenance-banner-content {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    column-gap: 10px;
+    padding-block: 7px;
+}
+
+.maintenance-banner-icon,
+.maintenance-banner-label,
+.maintenance-banner-action {
+    color: var(--banner-accent);
+}
+
+.maintenance-banner-label {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.maintenance-banner-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.maintenance-banner-time {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.maintenance-banner-action {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    font-weight: 700;
+}
+
+.maintenance-banner:hover .maintenance-banner-action-label {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+/* Label over time; the title is left to the dialog so the height never depends on it */
+@media (max-width: 48em) {
+    .maintenance-banner-content {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "icon label action"
+            "icon time action";
+        column-gap: 12px;
+    }
+
+    .maintenance-banner-icon { grid-area: icon; }
+    .maintenance-banner-label { grid-area: label; }
+    .maintenance-banner-time { grid-area: time; }
+    .maintenance-banner-action { grid-area: action; }
+
+    .maintenance-banner-title,
+    .maintenance-banner-action-label {
+        display: none;
+    }
+}
