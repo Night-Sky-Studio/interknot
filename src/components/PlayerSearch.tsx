@@ -1,6 +1,6 @@
-import { Card, CloseButton, TextInput, Title, Group, ActionIcon, Loader } from "@mantine/core"
-import { IconSearch, IconSend2 } from "@tabler/icons-react"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { Card, CloseButton, TextInput, Title, Group, ActionIcon, Loader, Text, Popover } from "@mantine/core"
+import { IconQuestionMark, IconSearch, IconSend2 } from "@tabler/icons-react"
+import { useCallback, useEffect, useState } from "react"
 import { useDebouncedValue } from "@mantine/hooks"
 import { ProfileInfo } from "@interknot/types"
 import { getProfile, searchUsers } from "../api/data"
@@ -24,14 +24,15 @@ export default function PlayerSearch({ search }: { search: (result: ProfileInfo[
 
     const [debounced] = useDebouncedValue(value, 250)
 
-    const backend = useBackend()
-    const searchEnabled = useMemo(() => backend.state?.data?.params.search_enabled ?? false,
-        [backend.state?.data?.params.search_enabled])
-    const updateEnabled = useMemo(() => backend.state?.data?.params.update_enabled ?? false,
-        [backend.state?.data?.params.update_enabled])
+    const { isUnderMaintenance, updatesEnabled } = useBackend()
 
     const fetchProfile = useCallback(async (uid: string) => {
-        if (!updateEnabled) return
+        if (isUnderMaintenance) {
+            search([])
+            setError("New profiles can't be added during maintenance")
+            return
+        }
+        if (!updatesEnabled) return
         setLoading(true)
         setError("")
         try {
@@ -46,12 +47,10 @@ export default function PlayerSearch({ search }: { search: (result: ProfileInfo[
         } finally {
             setLoading(false)
         }
-    }, [updateEnabled, search])
+    }, [isUnderMaintenance, updatesEnabled, search])
 
     // react to the debounced input
     useEffect(() => {
-        if (!searchEnabled) return
-
         const query = debounced.trim()
         if (query.length === 0) {
             search([])
@@ -86,7 +85,7 @@ export default function PlayerSearch({ search }: { search: (result: ProfileInfo[
         return () => {
             canceled = true
         }
-    }, [debounced, searchEnabled, fetchProfile, search])
+    }, [debounced, fetchProfile, search])
 
     const onSubmit = () => {
         const query = value.trim()
@@ -94,6 +93,9 @@ export default function PlayerSearch({ search }: { search: (result: ProfileInfo[
             setError("That's an empty field, you doofus")
             return
         }
+        // Submitting adds a profile. Existing ones are already found by the debounced search,
+        // which also reports when the profile would have to be added.
+        if (isUnderMaintenance) return
         if (!looksNumeric(query)) {
             setError("Adding profile by Nickname is not supported")
             return
@@ -108,7 +110,21 @@ export default function PlayerSearch({ search }: { search: (result: ProfileInfo[
     return (
         <Card shadow="md" m="2rem 0" p="xl">
             <Card.Section>
-                <Title order={3} ta="center">Proxy search</Title>
+                <Group justify="center" gap="xs">
+                    <Title order={3} ta="center">Proxy search</Title>
+                    <Popover position="top" width="min(20rem, calc(100vw - 2rem))" withArrow>
+                        <Popover.Dropdown>
+                            <Text size="sm">
+                                Enter your UID to add your profile. If it's already on Inter-Knot, you can search by nickname too.
+                            </Text>
+                        </Popover.Dropdown>
+                        <Popover.Target>
+                            <ActionIcon h={28} w={28} variant="light" aria-label="How search works">
+                                <IconQuestionMark size="1rem" />
+                            </ActionIcon>
+                        </Popover.Target>
+                    </Popover>
+                </Group>
                 <Group gap="xs" align="center" justify="center" mt="md">
                     <TextInput
                         placeholder="Enter UID / Nickname..."
@@ -136,7 +152,7 @@ export default function PlayerSearch({ search }: { search: (result: ProfileInfo[
                                 style={{ display: value ? undefined : "none" }} />
                         }
                     />
-                    <ActionIcon variant="subtle" disabled={!searchEnabled || loading} onClick={onSubmit}>
+                    <ActionIcon variant="filled" disabled={loading} onClick={onSubmit}>
                         {loading ? <Loader /> : <IconSend2 />}
                     </ActionIcon>
                 </Group>

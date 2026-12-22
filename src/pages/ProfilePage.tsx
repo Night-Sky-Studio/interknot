@@ -41,7 +41,7 @@ const PROFILE_UPDATE_COOLDOWN = 60
 export default function ProfilePage(): React.ReactElement {
     const { uid } = useParams()
     // const initialOpenedId = useSearchParam("openedId")
-    const { state: backend } = useBackend()
+    const { state: backend, isUnderMaintenance, updatesEnabled } = useBackend()
     const { cvEnabled, getLocalString, getLevel } = useSettings()
 
     const [{ openedId: initialOpenedId, cursor, limit, ...filterQuery }, setQueryParams] = useQueryParams()
@@ -229,13 +229,11 @@ export default function ProfilePage(): React.ReactElement {
                 <Stack>
                     <Group justify="flex-end" gap="xs">
                         <Text c="dimmed">Last updated {timeAgoIntl(profile.UpdatedAt)}</Text>
-                        {backend?.data && !backend.data.params.update_enabled &&
-                            <Tooltip label={backend.data.params.update_disabled_msg} withArrow portalProps={{ reuseTargetNode: true }}>
+                        {isUnderMaintenance
+                            ? <Tooltip label="Profile updates are disabled during maintenance" withArrow portalProps={{ reuseTargetNode: true }}>
                                 <Button rightSection={<IconReload />} disabled>Update</Button>
                             </Tooltip>
-                        }
-                        {backend?.data && backend.data.params.update_enabled &&
-                            <Button rightSection={<IconReload />} disabled={!canUpdate} onClick={() => {
+                            : <Button rightSection={<IconReload />} disabled={!canUpdate || !updatesEnabled} onClick={() => {
                                 setCanUpdate(false)
                                 setUpdateRequested(true)
                                 profileState.retry()

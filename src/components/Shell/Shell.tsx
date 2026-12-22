@@ -39,8 +39,6 @@ import { FeedbackFormModal } from '../FeedbackFormModal'
 import { MaintenanceModal } from '../MaintenanceModal'
 import { MaintenanceBanner } from '../MaintenanceBanner/MaintenanceBanner'
 import { useQueryParams } from '@/hooks/useQueryParams'
-import { useAsync } from 'react-use'
-import { getStatus } from '@api/status'
 
 export default function Shell(): React.ReactElement {
     const theme = useMantineTheme()
@@ -103,12 +101,9 @@ export default function Shell(): React.ReactElement {
     }, [navBarOpened])
 
     // FIXME: better backend state management
-    const { state } = useBackend()
+    const { state, maintenance } = useBackend()
     const doroMode = useMemo(() => (state?.data?.events?.doro?.length ?? 0) > 0,
         [state?.data?.events?.doro?.length])
-
-    const { value: status } = useAsync(getStatus, [])
-    const maintenance = useMemo(() => status?.maintenance?.[0], [status])
 
     return (<>
         <Modal opened={loginModalOpened} onClose={closeLoginModal}
@@ -464,13 +459,14 @@ export default function Shell(): React.ReactElement {
             </AppShell.Main>
 
             <AppShell.Footer pos="relative" p="sm">
-                <Container size="lg" h="100%">
-                    <Flex justify="space-evenly" align="center" wrap="wrap">
+                <Container size="1600px" h="100%">
+                    <div className="footer-content">
                         <Anchor href="https://enka.network" target="_blank">
                             <Image src={enkaImg} alt="Powered by Enka.Network" w={256} />
                         </Anchor>
-                        <Text fs="italic">Welcome to New Eridu - where humanity rises anew!</Text>
-                        <Stack gap="0" align="end" w={256}>
+                        <Text fs="italic" ta="center">Welcome to New Eridu - where humanity rises anew!</Text>
+                        <div className="footer-links">
+                            <Anchor c="dimmed" href="https://status.interknot.space" target="_blank">Status Page</Anchor>
                             <Anchor c="dimmed" onClick={(e) => {
                                 e.preventDefault()
                                 navigate("/privacy")
@@ -478,8 +474,8 @@ export default function Shell(): React.ReactElement {
                                 Privacy Policy
                             </Anchor>
                             <Anchor c="dimmed" onClick={openCreditsModal}>Credits</Anchor>
-                        </Stack>
-                    </Flex>
+                        </div>
+                    </div>
                 </Container>
             </AppShell.Footer>
         </AppShell>
