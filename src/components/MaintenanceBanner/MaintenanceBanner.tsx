@@ -8,11 +8,12 @@ import "./MaintenanceBanner.css"
 export interface IMaintenanceBannerProps {
     maintenance: MaintenanceDto
     onClick: () => void
+    ref?: React.Ref<HTMLButtonElement>
 }
 
-export function MaintenanceBanner({ maintenance, onClick }: IMaintenanceBannerProps): React.ReactElement {
+export function MaintenanceBanner({ maintenance, onClick, ref }: IMaintenanceBannerProps): React.ReactElement {
     return (
-        <UnstyledButton className="maintenance-banner" data-state={maintenance.state}
+        <UnstyledButton ref={ref} className="maintenance-banner" data-state={maintenance.state}
             data-nosnippet aria-haspopup="dialog" onClick={onClick}>
             <Container size="1600px" className="maintenance-banner-content">
                 <IconAlertTriangle className="maintenance-banner-icon" size={20} aria-hidden />

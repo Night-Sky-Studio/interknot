@@ -6,7 +6,10 @@
 
     display: block;
     width: 100%;
-    position: relative;
+    position: sticky;
+    top: 0;
+    /* Above the app shell (100), below modals (200) */
+    z-index: 101;
     padding-bottom: 4px;
     background-color: var(--banner-bg);
     color: var(--banner-color);
