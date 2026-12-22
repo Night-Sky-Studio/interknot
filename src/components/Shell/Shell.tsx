@@ -25,7 +25,7 @@ import {
 } from '@mantine/core'
 import { IconBrandDiscordFilled, IconBrandGithubFilled, IconBrandPatreonFilled, IconBrandTwitterFilled, IconBugFilled, IconClearAll, IconInputX, IconSettings, IconSkull, IconStarFilled, IconTrophyFilled, IconUsers, IconX } from '@tabler/icons-react'
 import { Outlet, useLocation, useNavigate, useParams } from 'react-router'
-import React, { useEffect, useState, useMemo, useRef } from "react"
+import React, { useEffect, useLayoutEffect, useState, useMemo, useRef } from "react"
 import { ProfileInfo } from "@interknot/types"
 import "./Shell.css"
 import enkaImg from "@assets/Enka.svg"
@@ -79,11 +79,10 @@ export default function Shell(): React.ReactElement {
     }, [uid])
 
     const [navBarOpened, { toggle }] = useDisclosure(false)
-    // The header is sticky, so its distance from the viewport top depends on scroll position
-    // (e.g. the maintenance banner may still be visible). The aside is fixed, so it has to be
-    // placed under the header's current bottom edge. Page scroll is locked while the aside
-    // is open, so measuring once on open is enough.
+    // The header scrolls with the page, while the maintenance banner above it is sticky. The
+    // aside is fixed, so it has to be placed under whichever of them currently ends lower.
     const headerRef = useRef<HTMLElement>(null)
+    const bannerRef = useRef<HTMLButtonElement>(null)
     const [asideTop, setAsideTop] = useState<number>()
     const [loginModalOpened, { open: openLoginModal, close: closeLoginModal }] = useDisclosure(false)
     const [creditsModalOpened, { open: openCreditsModal, close: closeCreditsModal }] = useDisclosure(false)
@@ -102,6 +101,27 @@ export default function Shell(): React.ReactElement {
 
     // FIXME: better backend state management
     const { state, maintenance } = useBackend()
+
+    // The header can move while the aside is open: the banner may appear, disappear or change
+    // height, and the browser may adjust the scroll position to compensate.
+    useLayoutEffect(() => {
+        if (!navBarOpened) return
+
+        // On a scrolled page the header may be partly or fully behind the sticky banner
+        const measure = () => setAsideTop(Math.max(
+            headerRef.current?.getBoundingClientRect().bottom ?? 0,
+            bannerRef.current?.getBoundingClientRect().bottom ?? 0
+        ))
+
+        measure()
+        window.addEventListener("resize", measure)
+        window.addEventListener("scroll", measure)
+        return () => {
+            window.removeEventListener("resize", measure)
+            window.removeEventListener("scroll", measure)
+        }
+    }, [navBarOpened, maintenance])
+
     const doroMode = useMemo(() => (state?.data?.events?.doro?.length ?? 0) > 0,
         [state?.data?.events?.doro?.length])
 
@@ -239,15 +259,13 @@ export default function Shell(): React.ReactElement {
 
         <MaintenanceModal maintenance={maintenance} opened={maintenanceModalOpened} onClose={closeMaintenanceModal} />
 
-        { maintenance && <MaintenanceBanner maintenance={maintenance} onClick={openMaintenanceModal} /> }
+        { maintenance && <MaintenanceBanner ref={bannerRef} maintenance={maintenance} onClick={openMaintenanceModal} /> }
 
         <AppShell header={{ height: 60 }} aside={{
             width: 500,
             breakpoint: "md",
             collapsed: { desktop: true, mobile: !navBarOpened }
         }} padding="md">
-            {/* Sticky instead of fixed: the header stays in normal flow below the maintenance
-                banner, then sticks to the top once the banner scrolls away. */}
             <AppShell.Header ref={headerRef} pos="static">
                 <Container size="1600px" h="100%" mt="0">    
                     <Flex h="100%" justify="space-between" align="center">
@@ -291,10 +309,7 @@ export default function Shell(): React.ReactElement {
                                     }}>Builds</Button>
                             </Group>
                         </Group>
-                        <Burger opened={navBarOpened} onClick={() => {
-                            if (!navBarOpened) setAsideTop(headerRef.current?.getBoundingClientRect().bottom)
-                            toggle()
-                        }} hiddenFrom="md" size="sm" />
+                        <Burger opened={navBarOpened} onClick={toggle} hiddenFrom="md" size="sm" />
                         <Group className="header-buttons" gap="xs">
                             <Button leftSection={<IconSettings />} onClick={() => navigate("/settings")}>Settings</Button>
                             <Tooltip label="Coming Soon!">
