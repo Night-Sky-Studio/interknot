@@ -1,6 +1,6 @@
 import { Card, CloseButton, TextInput, Title, Group, ActionIcon, Loader, Text, Popover } from "@mantine/core"
 import { IconQuestionMark, IconSearch, IconSend2 } from "@tabler/icons-react"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useDebouncedValue } from "@mantine/hooks"
 import { ProfileInfo } from "@interknot/types"
 import { getProfile, searchUsers } from "../api/data"
@@ -26,6 +26,9 @@ export default function PlayerSearch({ search }: { search: (result: ProfileInfo[
 
     const { isUnderMaintenance, updatesEnabled } = useBackend()
 
+    // Identifies the latest profile lookup. Results of any other lookup are stale.
+    const lookupId = useRef(0)
+
     const fetchProfile = useCallback(async (uid: string) => {
         if (isUnderMaintenance) {
             search([])
@@ -33,33 +36,36 @@ export default function PlayerSearch({ search }: { search: (result: ProfileInfo[
             return
         }
         if (!updatesEnabled) return
+        const id = ++lookupId.current
         setLoading(true)
         setError("")
         try {
             const user = await getProfile(Number(uid))
+            if (id !== lookupId.current) return
             if (user.error) {
                 setError(user.error.message ?? user.error.status)
                 return
             }
             search(user.data ? [user.data] : [])
         } catch (e: any) {
+            if (id !== lookupId.current) return
             setError(e?.message ?? "Something went wrong")
         } finally {
-            setLoading(false)
+            if (id === lookupId.current) setLoading(false)
         }
     }, [isUnderMaintenance, updatesEnabled, search])
 
     // react to the debounced input
     useEffect(() => {
-        const query = debounced.trim()
-        if (query.length === 0) {
-            search([])
-            return
-        }
-
         let canceled = false
 
         const run = async () => {
+            const query = debounced.trim()
+            if (query.length === 0) {
+                search([])
+                return
+            }
+
             // lookup existing profile
             const result = await searchUsers(query)
                 .catch(() => undefined)
@@ -84,6 +90,9 @@ export default function PlayerSearch({ search }: { search: (result: ProfileInfo[
 
         return () => {
             canceled = true
+            // Discard the pending lookup, which then won't reset the loading state by itself
+            lookupId.current++
+            setLoading(false)
         }
     }, [debounced, fetchProfile, search])
 
