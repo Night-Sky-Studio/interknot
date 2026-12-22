@@ -17,6 +17,8 @@ export function MaintenanceModal({ maintenance, opened, onClose }: IMaintenanceM
         <Modal data-nosnippet opened={opened} onClose={onClose} 
             title={<Title order={3} component="span">{maintenance?.title ?? "Maintenance"}</Title>}
             size="lg" centered>
+            {/* The maintenance can end while the dialog is open */}
+            { !maintenance && <Text>There is no ongoing or scheduled maintenance.</Text> }
             { maintenance && <Stack>
                 <Group gap="xs">
                     {maintenance.state === "active"

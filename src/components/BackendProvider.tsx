@@ -14,6 +14,9 @@ export interface BackendContextType {
     updatesEnabled: boolean
 }
 
+/** How often the maintenance state is refreshed while the page is visible. */
+const STATUS_REFRESH_INTERVAL = 60 * 1000
+
 const BackendContext = React.createContext<BackendContextType>({
     state: null,
     maintenance: undefined,
@@ -53,13 +56,44 @@ export function BackendProvider({ children/*, checkInterval = 5 * 60 * 1000*/ }:
         fetchStatus().then((result) => {
             setStatus(result)
         })
-        // An unreachable status page must not block updates, so a failure counts as no maintenance
-        getStatusSummary()
-            .then(summary => setMaintenance(summary.maintenance?.[0]))
-            .catch(e => console.warn("Failed to load the status page summary", e))
-            .finally(() => setMaintenanceLoaded(true))
         // const interval = setInterval(fetchStatus, checkInterval)
         // return () => clearInterval(interval)
+    }, [])
+
+    // Keep the maintenance state current: poll while visible, and refresh on return to the tab
+    useEffect(() => {
+        let controller: AbortController | undefined
+
+        const refresh = async () => {
+            // Only the latest request may update the state
+            controller?.abort()
+            const { signal } = controller = new AbortController()
+            try {
+                const summary = await getStatusSummary(signal)
+                if (signal.aborted) return
+                setMaintenance(summary.maintenance?.[0])
+            } catch (e) {
+                if (signal.aborted) return
+                console.warn("Failed to load the status page summary", e)
+                // Keep the last known maintenance through a failed refresh, but only until its
+                // window ends: an unreachable status page must not block updates indefinitely
+                setMaintenance(prev => prev && Date.parse(prev.endsAt) <= Date.now() ? undefined : prev)
+            }
+            setMaintenanceLoaded(true)
+        }
+
+        const refreshIfVisible = () => {
+            if (document.visibilityState === "visible") refresh().then(() => { })
+        }
+
+        refresh().then(() => { })
+        const interval = setInterval(refreshIfVisible, STATUS_REFRESH_INTERVAL)
+        document.addEventListener("visibilitychange", refreshIfVisible)
+        return () => {
+            controller?.abort()
+            clearInterval(interval)
+            document.removeEventListener("visibilitychange", refreshIfVisible)
+        }
     }, [])
 
     // Active windows always come first in the summary

@@ -3,11 +3,14 @@ import { SummaryDto } from "./status.types"
 
 const STATUS_BASE_URL = "https://status.interknot.space"
 
-export async function getStatus(): Promise<SummaryDto> {
-    return await fetch(url({
+export async function getStatus(signal?: AbortSignal): Promise<SummaryDto> {
+    const response = await fetch(url({
         base: STATUS_BASE_URL,
         path: "/api/v1/summary"
-    })).then(r => r.json())
+    }), { signal })
+    if (!response.ok)
+        throw new Error(`Status page returned unexpected status: ${response.status}`)
+    return await response.json()
 }
 
 import type { MaintenanceDto, MaintenanceState } from "@api/status.types"
