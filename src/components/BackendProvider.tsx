@@ -16,6 +16,8 @@ export interface BackendContextType {
 
 /** How often the maintenance state is refreshed while the page is visible. */
 const STATUS_REFRESH_INTERVAL = 60 * 1000
+/** Must be shorter than the refresh interval, so that a slow request fails before it's superseded. */
+const STATUS_REQUEST_TIMEOUT = 10 * 1000
 
 const BackendContext = React.createContext<BackendContextType>({
     state: null,
@@ -62,18 +64,21 @@ export function BackendProvider({ children/*, checkInterval = 5 * 60 * 1000*/ }:
 
     // Keep the maintenance state current: poll while visible, and refresh on return to the tab
     useEffect(() => {
-        let controller: AbortController | undefined
+        // Only the latest request may update the state. Compare against this rather than checking
+        // for an aborted signal: a timed out request is aborted too, but still has to be handled.
+        let latest: AbortController | undefined
 
         const refresh = async () => {
-            // Only the latest request may update the state
-            controller?.abort()
-            const { signal } = controller = new AbortController()
+            latest?.abort()
+            const request = latest = new AbortController()
+            const timeout = setTimeout(() => request.abort(), STATUS_REQUEST_TIMEOUT)
             try {
-                const summary = await getStatusSummary(signal)
-                if (signal.aborted) return
+                const summary = await getStatusSummary(request.signal)
+                    .finally(() => clearTimeout(timeout))
+                if (request !== latest) return
                 setMaintenance(summary.maintenance?.[0])
             } catch (e) {
-                if (signal.aborted) return
+                if (request !== latest) return
                 console.warn("Failed to load the status page summary", e)
                 // Keep the last known maintenance through a failed refresh, but only until its
                 // window ends: an unreachable status page must not block updates indefinitely
@@ -90,7 +95,8 @@ export function BackendProvider({ children/*, checkInterval = 5 * 60 * 1000*/ }:
         const interval = setInterval(refreshIfVisible, STATUS_REFRESH_INTERVAL)
         document.addEventListener("visibilitychange", refreshIfVisible)
         return () => {
-            controller?.abort()
+            latest?.abort()
+            latest = undefined
             clearInterval(interval)
             document.removeEventListener("visibilitychange", refreshIfVisible)
         }
