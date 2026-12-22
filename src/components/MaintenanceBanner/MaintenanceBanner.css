@@ -36,6 +36,23 @@
     );
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .maintenance-banner[data-state="active"] {
+        overflow: clip;
+    }
+
+    .maintenance-banner[data-state="active"]::after {
+        --tape-period: calc(16px / cos(45deg));
+
+        left: calc(-1 * var(--tape-period));
+        animation: maintenance-tape 2s linear infinite;
+    }
+}
+
+@keyframes maintenance-tape {
+    to { transform: translateX(var(--tape-period)); }
+}
+
 .maintenance-banner:focus-visible {
     outline: 2px solid var(--banner-accent);
     outline-offset: -4px;
