@@ -247,6 +247,7 @@ export default function ProfilePage(): React.ReactElement {
                                     : <Countdown key={`${uid}-${ttl}`}
                                         countStart={(ttl === 0 ? PROFILE_UPDATE_COOLDOWN : ttl) * 1000}
                                         onComplete={() => {
+                                            setTtl(0)
                                             setCanUpdate(true)
                                             setUpdateRequested(false)
                                         }} />}
