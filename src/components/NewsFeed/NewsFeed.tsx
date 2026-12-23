@@ -7,6 +7,13 @@ import "./NewsFeed.css"
 import { useDisclosure } from "@mantine/hooks"
 import { useNavigate } from "react-router"
 import { MantineMd } from "@components/MantineMd.tsx"
+import { Options } from "react-markdown"
+import { discordComponents, remarkDiscord, restoreCustomEmojis } from "./DiscordMarkdown"
+
+const markdownOptions: Options = {
+    remarkPlugins: [remarkDiscord],
+    components: discordComponents
+}
 
 function Message({ msg }: { msg: BelleMessage }) {
     const [opened, { open, close }] = useDisclosure(false)
@@ -43,8 +50,8 @@ function Message({ msg }: { msg: BelleMessage }) {
                         </Anchor>
                         <Text c="dimmed" size="xs">{new Date(msg.CreatedAt).toUTCString()}</Text>
                     </Group>
-                    <MantineMd>
-                        { msg.CleanContent.replace("@everyone", "").trim() }
+                    <MantineMd options={markdownOptions}>
+                        { restoreCustomEmojis(msg.Content, msg.CleanContent).replace("@everyone", "").trim() }
                     </MantineMd>
                     <Group>
                         {
