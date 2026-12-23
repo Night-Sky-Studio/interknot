@@ -5,3 +5,21 @@
 .discord-msg:hover {
     background-color: rgba(0 0 0 / 0.5);
 }
+.discord-emoji {
+    display: inline;
+    width: 1.375em;
+    height: 1.375em;
+    object-fit: contain;
+    vertical-align: bottom;
+}
+
+.discord-emoji.jumbo {
+    width: 3rem;
+    height: 3rem;
+}
+
+.discord-timestamp {
+    padding: 0 0.125em;
+    border-radius: 0.2em;
+    background-color: rgba(255 255 255 / 0.1);
+}

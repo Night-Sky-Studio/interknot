@@ -4,12 +4,14 @@ import remarkGfm from "remark-gfm";
 
 interface IMantineMdProps {
     children?: string | null,
+    /** Extra react-markdown options. `components` and `remarkPlugins` are added to the defaults instead of replacing them. */
     options?: Options
     size?: "full" | "compact"
 }
 
 export function MantineMd({ children, options, size }: IMantineMdProps) {
     size = size ?? "compact"
+    const { components, remarkPlugins, ...rest } = options ?? {}
     return (
         <Markdown components={{
             a: ({ node, ...props }) => <Anchor {...props} />,
@@ -32,7 +34,8 @@ export function MantineMd({ children, options, size }: IMantineMdProps) {
             ul: ({ node, ref, ...props }) => <List type="unordered" ml="md" {...props} />,
             li: ({ node, ...props }) => <List.Item c="white" {...props} />,
             hr: ({ node, ...props }) => <Divider c="white" my="md" {...props} />,
-        }} remarkPlugins={[remarkGfm]} {...options}>
+            ...components
+        }} remarkPlugins={[remarkGfm, ...(remarkPlugins ?? [])]} {...rest}>
             { children }
         </Markdown>
     )
