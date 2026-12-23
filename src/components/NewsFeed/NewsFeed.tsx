@@ -8,7 +8,7 @@ import { useDisclosure } from "@mantine/hooks"
 import { useNavigate } from "react-router"
 import { MantineMd } from "@components/MantineMd.tsx"
 import { Options } from "react-markdown"
-import { discordComponents, remarkDiscord, restoreCustomEmojis } from "./DiscordMarkdown"
+import { discordComponents, remarkDiscord } from "./DiscordMarkdown"
 
 const markdownOptions: Options = {
     remarkPlugins: [remarkDiscord],
@@ -51,7 +51,7 @@ function Message({ msg }: { msg: BelleMessage }) {
                         <Text c="dimmed" size="xs">{new Date(msg.CreatedAt).toUTCString()}</Text>
                     </Group>
                     <MantineMd options={markdownOptions}>
-                        { restoreCustomEmojis(msg.Content, msg.CleanContent).replace("@everyone", "").trim() }
+                        { msg.Content.replace("@everyone", "").trim() }
                     </MantineMd>
                     <Group>
                         {

@@ -18,34 +18,6 @@ export function discordEmojiUrl(id: string, animated: boolean): string {
     return `https://cdn.discordapp.com/emojis/${id}.${animated ? "gif" : "webp"}?size=96`
 }
 
-/**
- * discord.js `cleanContent` resolves mentions, but it also turns custom emojis into
- * plain `:name:` text, which loses the emoji id. This puts the original `<:name:id>`
- * tokens from the raw content back into the clean content. The emojis are in the
- * same order in both strings, so we can walk through them in order.
- */
-export function restoreCustomEmojis(content: string, cleanContent: string): string {
-    let cursor = 0
-    let result = ""
-    for (const [token, , name] of content.matchAll(EMOJI_TOKEN)) {
-        const short = `:${name}:`
-        const shortAt = cleanContent.indexOf(short, cursor)
-        if (shortAt === -1) continue
-
-        // cleanContent did not rewrite this token (its id pattern only matches 17-19 digits)
-        const rawAt = cleanContent.indexOf(token, cursor)
-        if (rawAt !== -1 && rawAt < shortAt) {
-            result += cleanContent.slice(cursor, rawAt + token.length)
-            cursor = rawAt + token.length
-            continue
-        }
-
-        result += cleanContent.slice(cursor, shortAt) + token
-        cursor = shortAt + short.length
-    }
-    return result + cleanContent.slice(cursor)
-}
-
 // Same locale for absolute and relative timestamps
 const LOCALE = new Intl.DateTimeFormat().resolvedOptions().locale
 const NUMERIC_DATE: Intl.DateTimeFormatOptions = { year: "numeric", month: "2-digit", day: "2-digit" }

@@ -214,7 +214,7 @@
 
     "@img/sharp-win32-x64": ["@img/sharp-win32-x64@0.35.5", "", { "os": "win32", "cpu": "x64" }, "sha512-x76eH0vEiHlcMQu8Y8IenntaACtddpT6W0wmXtWrnKcnKI7ME5DdgqhAD6SEWOEl1v2zDvkZDhFA9KnURwpfqg=="],
 
-    "@interknot/types": ["@interknot/types@github:Night-Sky-Studio/interknot-types#96f5298", { "peerDependencies": { "typescript": "^5" } }, "Night-Sky-Studio-interknot-types-96f5298"],
+    "@interknot/types": ["@interknot/types@github:Night-Sky-Studio/interknot-types#fd62a4d", { "peerDependencies": { "typescript": "^5" } }, "Night-Sky-Studio-interknot-types-fd62a4d", "sha512-y/9cucMe+PC0G+EV/CobK8jW42+tYFeMS+2HpIlVxPlPx0KUl3MX7EkZ2u4SokqL1Y7EHrzCiqoSxGmRRng6dA=="],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.4.0-beta.0", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0-beta.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-JdGNkbE4GlNPYQhM0L95fBQr7ctLZJ276QXQLTad4t1oSdnnCI3fDq9DW3BqYAWv8Wc3+HS+4Gsii1oPMCfz1w=="],
 
