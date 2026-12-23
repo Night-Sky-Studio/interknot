@@ -9,17 +9,18 @@ export function formatTime(time: number) {
     return `${hoursStr}${minutesStr}:${seconds.toString().padStart(2, '0')}`
 }
 
-export function timeAgoIntl(date: Date | string) {
+/** Relative time such as "2 hours ago". Uses English unless a locale is given. */
+export function timeAgoIntl(date: Date | string, locale?: string) {
     if (typeof date === "string") {
         date = new Date(date)
     }
 
-    const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" })
+    const rtf = new Intl.RelativeTimeFormat(locale ?? "en", { numeric: "auto" })
 
     const seconds = Math.floor((date.getTime() - Date.now()) / 1000)
 
     if (Math.abs(seconds) <= 60) {
-        return "just now"
+        return locale ? rtf.format(0, "second") : "just now"
     }
 
     const ranges = {
@@ -29,12 +30,13 @@ export function timeAgoIntl(date: Date | string) {
         day: 3600 * 24,
         hour: 3600,
         minute: 60,
-        second: 1,
     }
 
     for (const [unit, value] of Object.entries(ranges)) {
-        if (Math.abs(seconds) >= value || unit === "second") {
+        if (Math.abs(seconds) >= value) {
             return rtf.format(Math.round(seconds / value), unit as Intl.RelativeTimeFormatUnit)
         }
     }
+
+    return rtf.format(seconds, "second")
 }
