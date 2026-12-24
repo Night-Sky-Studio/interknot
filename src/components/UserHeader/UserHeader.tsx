@@ -16,6 +16,7 @@ import { useSettings } from "@components/SettingsProvider"
 import { useAsync } from "react-use"
 import { getAssaultLeaderboardEntry } from "@/api/data"
 import { toFixedCeil } from "@/extensions/NumberExtensions";
+import { Namecard, namecardIdFromUrl } from "@components/Namecard/Namecard"
 
 export function userServer(uid: string) {
         if (uid.length === 10) {
@@ -67,11 +68,14 @@ function Medal({ m, entry }: IMedalProps) {
 interface IUserHeaderProps {
     user: ProfileInfo,
     showDescription?: boolean,
-    variant?: "default" | "compact"
+    variant?: "default" | "compact",
+    /** Play the animated version of the namecard, when it has one (default variant only) */
+    animated?: boolean
 }
 
-export function UserHeader({ user, showDescription, variant = "default" }: IUserHeaderProps): React.ReactElement {
+export function UserHeader({ user, showDescription, variant = "default", animated = false }: IUserHeaderProps): React.ReactElement {
     const { getLocalString } = useSettings()
+    const namecardId = animated ? namecardIdFromUrl(user.NamecardUrl) : undefined
     
     const UserData = () => {
         const hcDaMedal = user.Medals.find(m => m.MedalType == MedalType.DeadlyAssaultHardcore)
@@ -143,7 +147,8 @@ export function UserHeader({ user, showDescription, variant = "default" }: IUser
                     boxShadow: "0 0 32px rgba(0 0 0 / 50%)"
                 }}>
                     <Center style={{ gridColumn: 1, gridRow: 1, zIndex: 0 }} ><Loader /></Center>
-                    <BackgroundImage radius="md" style={{ gridColumn: 1, gridRow: 1, zIndex: 1 }} src={user.NamecardUrl} className="background">
+                    <BackgroundImage radius="md" style={{ gridColumn: 1, gridRow: 1, zIndex: 1, position: "relative" }} src={user.NamecardUrl} className="background">
+                        { namecardId != null && <Namecard id={namecardId} /> }
                         <UserData />
                     </BackgroundImage>
                 </Card.Section>
