@@ -8,7 +8,7 @@ import "./styles/TestPage.css"
 import { UserHeader } from "@/components/UserHeader/UserHeader"
 import { Team } from "@components/Team/Team.tsx"
 import DriveDiscCard from "@/components/DriveDiscCard/DriveDiscCard"
-// import MembershipCard from "@/components/MembershipCard/MembershipCard"
+import MembershipCard from "@/components/MembershipCard/MembershipCard"
 import { DriveDisc } from "@/components/DriveDisc/DriveDisc"
 import DamageBar from "@/components/DamageBar/DamageBar"
 import DamageDistribution from "@/components/DamageDistribution/DamageDistribution"
@@ -28,7 +28,7 @@ function ApplicationTab() {
     return <Stack p="md">
         <Title>Application</Title>
 
-        {/* <MembershipCard /> */}
+        <MembershipCard />
     </Stack>
 }
 
